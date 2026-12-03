@@ -1,11 +1,11 @@
 """All tunable parameters in one place."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
 class Config:
     # --- camera
-    cam_index: int = 1
+    cam_index: int = 0
     frame_w: int = 640
     frame_h: int = 480
     roi_top: float = 0.55            # use only the bottom 45% of the image (floor ahead)
@@ -45,6 +45,17 @@ class Config:
     lidar_port: str = "/dev/ttyUSB0"
     motor_port: str = "/dev/ttyACM0"
     motor_baud: int = 115200
+
+    # --- station markers (ArUco), see station.py
+    aruco_dict: str = "DICT_4X4_50"
+    marker_size_m: float = 0.15      # side of the printed BLACK square, in meters (measure it!)
+    camera_hfov_deg: float = 60.0    # horizontal field of view (estimate - check your camera)
+    camera_height_m: float = 0.30    # camera height above the floor
+    station_slow_dist_m: float = 0.70   # nearer than this -> state APPROACH
+    station_stop_dist_m: float = 0.30   # nearer than this -> state STOP_ZONE
+    confirm_frames: int = 2          # frames in a row before a marker is reported
+    # marker ID -> station name. IDs not listed here are ignored (filters false detections).
+    stations: dict = field(default_factory=lambda: {1: "Station 1", 2: "Station 2", 3: "Station 3"})
 
 
 CFG = Config()
